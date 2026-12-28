@@ -1872,12 +1872,13 @@ $("codexBtn").innerHTML = SVG_ICONS.codex;
 
 /* 精灵图已覆盖 SVG_IMGS */
 var cardsEl = $("cards");
+var HOTKEYS="1234567890qwe";
 Object.keys(DEFS).forEach(function(key,i){
   var d = DEFS[key];
   var b = document.createElement("button");
   b.className = "card" + (d.tier ? " tier-"+d.tier : ""); b.dataset.key = key; b.type = "button";
   b.innerHTML =
-    '<span class="key">'+(i+1)+'</span>'+
+    '<span class="key">'+(HOTKEYS[i]||"").toUpperCase()+'</span>'+
     '<span class="role-tag '+(d.role==="law"?"law":"phys")+'">'+d.roleName+'</span>'+
     '<span class="face">'+spriteIcon(key)+'</span>'+
     '<span class="nm">'+d.name+'</span>'+
@@ -2809,9 +2810,8 @@ $("codexBtn").addEventListener("click",function(){
 });
 
 document.addEventListener("keydown",function(ev){
-  if(ev.key==="1") selectCard("zaoli");
-  else if(ev.key==="2") selectCard("shiye");
-  else if(ev.key==="3") selectCard("suolian");
+  var hk=HOTKEYS.indexOf((ev.key||"").toLowerCase());
+  if(hk>=0 && hk<Object.keys(DEFS).length) selectCard(Object.keys(DEFS)[hk]);
   else if(ev.key===" "){ ev.preventDefault(); if(state.gavel>=100) fireGavel(); else startWave(); }
   else if(ev.key==="p"||ev.key==="P"){ state.paused=!state.paused; refreshUI(); }
 });
