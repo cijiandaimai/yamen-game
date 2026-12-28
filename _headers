@@ -1,0 +1,10 @@
+/act2/assets/index-*.js
+  Cache-Control: public, max-age=31536000, immutable
+/act2/assets/index-*.css
+  Cache-Control: public, max-age=31536000, immutable
+/act2/assets/buildings/*
+  Cache-Control: public, max-age=86400
+/act2/assets/portraits/*
+  Cache-Control: public, max-age=86400
+/*.mp3
+  Cache-Control: public, max-age=604800

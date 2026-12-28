@@ -1,0 +1,258 @@
+{
+ "note": "对话立绘网页版:原图1728x2304共66MB,此为720宽webp q80;未接入index.html,等用户verdict后懒加载接入",
+ "count": 28,
+ "items": [
+  {
+   "id": "01_主角_平静",
+   "character": "主角",
+   "expression": "平静",
+   "file": "sprites/dialogue-web/01_主角_平静.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 48434
+  },
+  {
+   "id": "02_主角_惊讶",
+   "character": "主角",
+   "expression": "惊讶",
+   "file": "sprites/dialogue-web/02_主角_惊讶.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 52256
+  },
+  {
+   "id": "03_主角_笑",
+   "character": "主角",
+   "expression": "笑",
+   "file": "sprites/dialogue-web/03_主角_笑.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 50046
+  },
+  {
+   "id": "04_主角_怒",
+   "character": "主角",
+   "expression": "怒",
+   "file": "sprites/dialogue-web/04_主角_怒.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 51718
+  },
+  {
+   "id": "05_王县令_平静",
+   "character": "王县令",
+   "expression": "平静",
+   "file": "sprites/dialogue-web/05_王县令_平静.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 48060
+  },
+  {
+   "id": "06_王县令_惊讶",
+   "character": "王县令",
+   "expression": "惊讶",
+   "file": "sprites/dialogue-web/06_王县令_惊讶.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 53618
+  },
+  {
+   "id": "07_王县令_笑",
+   "character": "王县令",
+   "expression": "笑",
+   "file": "sprites/dialogue-web/07_王县令_笑.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 51882
+  },
+  {
+   "id": "08_王县令_怒",
+   "character": "王县令",
+   "expression": "怒",
+   "file": "sprites/dialogue-web/08_王县令_怒.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 54796
+  },
+  {
+   "id": "09_嫣然男装_平静",
+   "character": "嫣然男装",
+   "expression": "平静",
+   "file": "sprites/dialogue-web/09_嫣然男装_平静.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 45094
+  },
+  {
+   "id": "10_嫣然男装_惊讶",
+   "character": "嫣然男装",
+   "expression": "惊讶",
+   "file": "sprites/dialogue-web/10_嫣然男装_惊讶.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 46794
+  },
+  {
+   "id": "11_嫣然男装_笑",
+   "character": "嫣然男装",
+   "expression": "笑",
+   "file": "sprites/dialogue-web/11_嫣然男装_笑.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 47200
+  },
+  {
+   "id": "12_嫣然男装_怒",
+   "character": "嫣然男装",
+   "expression": "怒",
+   "file": "sprites/dialogue-web/12_嫣然男装_怒.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 46706
+  },
+  {
+   "id": "13_嫣然女装_平静",
+   "character": "嫣然女装",
+   "expression": "平静",
+   "file": "sprites/dialogue-web/13_嫣然女装_平静.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 47808
+  },
+  {
+   "id": "14_嫣然女装_惊讶",
+   "character": "嫣然女装",
+   "expression": "惊讶",
+   "file": "sprites/dialogue-web/14_嫣然女装_惊讶.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 47362
+  },
+  {
+   "id": "15_嫣然女装_笑",
+   "character": "嫣然女装",
+   "expression": "笑",
+   "file": "sprites/dialogue-web/15_嫣然女装_笑.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 48436
+  },
+  {
+   "id": "16_嫣然女装_怒",
+   "character": "嫣然女装",
+   "expression": "怒",
+   "file": "sprites/dialogue-web/16_嫣然女装_怒.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 47752
+  },
+  {
+   "id": "17_王可然_平静",
+   "character": "王可然",
+   "expression": "平静",
+   "file": "sprites/dialogue-web/17_王可然_平静.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 64626
+  },
+  {
+   "id": "18_王可然_惊讶",
+   "character": "王可然",
+   "expression": "惊讶",
+   "file": "sprites/dialogue-web/18_王可然_惊讶.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 66342
+  },
+  {
+   "id": "19_王可然_笑",
+   "character": "王可然",
+   "expression": "笑",
+   "file": "sprites/dialogue-web/19_王可然_笑.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 67754
+  },
+  {
+   "id": "20_王可然_怒",
+   "character": "王可然",
+   "expression": "怒",
+   "file": "sprites/dialogue-web/20_王可然_怒.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 67186
+  },
+  {
+   "id": "21_沈照霜_平静",
+   "character": "沈照霜",
+   "expression": "平静",
+   "file": "sprites/dialogue-web/21_沈照霜_平静.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 68580
+  },
+  {
+   "id": "22_沈照霜_惊讶",
+   "character": "沈照霜",
+   "expression": "惊讶",
+   "file": "sprites/dialogue-web/22_沈照霜_惊讶.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 69508
+  },
+  {
+   "id": "23_沈照霜_笑",
+   "character": "沈照霜",
+   "expression": "笑",
+   "file": "sprites/dialogue-web/23_沈照霜_笑.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 69934
+  },
+  {
+   "id": "24_沈照霜_怒",
+   "character": "沈照霜",
+   "expression": "怒",
+   "file": "sprites/dialogue-web/24_沈照霜_怒.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 68970
+  },
+  {
+   "id": "25_李化_平静",
+   "character": "李化",
+   "expression": "平静",
+   "file": "sprites/dialogue-web/25_李化_平静.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 64454
+  },
+  {
+   "id": "26_李化_惊讶",
+   "character": "李化",
+   "expression": "惊讶",
+   "file": "sprites/dialogue-web/26_李化_惊讶.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 66632
+  },
+  {
+   "id": "27_李化_笑",
+   "character": "李化",
+   "expression": "笑",
+   "file": "sprites/dialogue-web/27_李化_笑.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 67368
+  },
+  {
+   "id": "28_李化_怒",
+   "character": "李化",
+   "expression": "怒",
+   "file": "sprites/dialogue-web/28_李化_怒.webp",
+   "w": 720,
+   "h": 960,
+   "bytes": 66610
+  }
+ ]
+}
