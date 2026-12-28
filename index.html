@@ -2810,6 +2810,8 @@ $("codexBtn").addEventListener("click",function(){
 });
 
 document.addEventListener("keydown",function(ev){
+  if(ev.repeat) return;
+  var tg=ev.target&&ev.target.tagName; if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(ev.target&&ev.target.isContentEditable)) return;
   var hk=HOTKEYS.indexOf((ev.key||"").toLowerCase());
   if(hk>=0 && hk<Object.keys(DEFS).length) selectCard(Object.keys(DEFS)[hk]);
   else if(ev.key===" "){ ev.preventDefault(); if(state.gavel>=100) fireGavel(); else startWave(); }
