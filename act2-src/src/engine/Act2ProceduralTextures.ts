@@ -292,7 +292,7 @@ function buildWallPaintPbr(
   maxAniso: number,
 ): PbrTextureSet {
   if (style === 'blue_brick') {
-    return createSyncedPbrMaps(size, 1.6, 1.6, maxAniso, 1.24, (sx, sy, u, v, out) => {
+    return createSyncedPbrMaps(size, 1.6, 1.6, maxAniso, 1.32, (sx, sy, u, v, out) => {
       const rowH = 32;
       const colW = 64;
       const row = Math.floor(sy / rowH);
@@ -304,31 +304,33 @@ function buildWallPaintPbr(
 
       const fbmFine = tileFbm(u, v, 16, 4, 101);
       const fbmBroad = tileFbm(u, v, 4, 3, 211);
+      const fbmPit = tileValueNoise(u, v, 44, 163);
       const mortarDist = Math.min(localY, rowH - localY, localX, colW - localX);
 
       if (mortarDist < 2.6) {
         const edgeBlend = mortarDist / 2.6;
         // Warm aged lime mortar between bluestone bricks
-        const mTone = 152 + (fbmFine - 0.5) * 18;
+        const mTone = 150 + (fbmFine - 0.5) * 20;
         out.r = mTone + 6;
         out.g = mTone + 1;
         out.b = mTone - 9;
-        out.bump = 16 + edgeBlend * 44 + (fbmFine - 0.5) * 16;
-        out.rough = 250 - edgeBlend * 10 + (fbmFine - 0.5) * 8;
+        out.bump = 12 + edgeBlend * 44 + (fbmFine - 0.5) * 16;
+        out.rough = 252 - edgeBlend * 10 + (fbmFine - 0.5) * 8;
       } else {
         const brickHash = hash2(col, row, 17);
         const hueHash = hash2(col + 13, row + 7, 43);
-        const shade = (brickHash - 0.5) * 28;
+        const shade = (brickHash - 0.5) * 30;
         const warmShift = (hueHash - 0.5) * 12;
-        const micro = (fbmFine - 0.5) * 18 + (fbmBroad - 0.5) * 12;
+        const pit = fbmPit < 0.14 ? (0.14 - fbmPit) * 140 : 0;
+        const micro = (fbmFine - 0.5) * 19 + (fbmBroad - 0.5) * 13 - pit * 0.45;
         const bevel = Math.min(1, (mortarDist - 2.6) / 4.2);
 
-        // Cohesive low-saturation warm-cool bluestone brick with per-brick kiln variation
+        // Cohesive low-saturation warm-cool bluestone brick with per-brick kiln variation & fine mineral pitting
         out.r = 128 + shade + warmShift * 0.8 + micro;
         out.g = 126 + shade + warmShift * 0.25 + micro;
         out.b = 119 + shade - warmShift * 0.7 + micro * 0.85;
-        out.bump = 144 + bevel * 70 + (brickHash - 0.5) * 32 + (fbmFine - 0.5) * 46;
-        out.rough = 212 - bevel * 20 + (1 - fbmFine) * 28 + (fbmBroad - 0.5) * 16;
+        out.bump = 146 + bevel * 72 + (brickHash - 0.5) * 34 + (fbmFine - 0.5) * 48 - pit;
+        out.rough = 210 - bevel * 22 + (1 - fbmFine) * 30 + (fbmBroad - 0.5) * 16 + pit * 0.4;
       }
       applyBaseWallDampness(u, v, 503, 0.24, out);
     });
@@ -502,7 +504,7 @@ function buildRoofPaintPbr(
   const baseB = isGlazed ? 62 : isMoss ? 68 : 85;
   const seed = isGlazed ? 1511 : isMoss ? 1607 : 1709;
 
-  return createSyncedPbrMaps(size, 2.4, 2.4, maxAniso, isGlazed ? 1.24 : 1.36, (sx, sy, u, v, out) => {
+  return createSyncedPbrMaps(size, 2.4, 2.4, maxAniso, isGlazed ? 1.3 : 1.42, (sx, sy, u, v, out) => {
     const colW = 16;
     const rowH = 32;
     const col = Math.floor(sx / colW);
@@ -961,6 +963,100 @@ function buildCoreMeadowDetailMaps(size: ProceduralTextureSize, maxAniso: number
   };
 }
 
+/**
+ * Aged architectural cedar/pine timber grain for columns, beams, lintels, brackets, and soffits.
+ */
+function buildWoodTimberPbr(size: ProceduralTextureSize, maxAniso: number): PbrTextureSet {
+  return createSyncedPbrMaps(size, 1.4, 1.8, maxAniso, 0.96, (_sx, _sy, u, v, out) => {
+    const warp = tileFbm(u * 2, v * 0.6, 5, 3, 3613);
+    const fiber = tileFbm(u * 6, v * 0.5, 8, 4, 3671);
+    const micro = tileFbm(u * 10, v * 1.4, 12, 3, 3727);
+    const ringCoord = u * 11.0 + warp * 2.8 + fiber * 0.85;
+    const rings = Math.pow(Math.sin(ringCoord * Math.PI) * 0.5 + 0.5, 1.35);
+    const fineCrevice = fiber < 0.24 ? (0.24 - fiber) * 110 : 0;
+
+    const tone = (rings - 0.5) * 28 + (fiber - 0.5) * 18 + (micro - 0.5) * 11 - fineCrevice * 0.25;
+    out.r = 104 + tone;
+    out.g = 66 + tone * 0.72;
+    out.b = 39 + tone * 0.5;
+    out.bump = 136 + (rings - 0.5) * 62 + (fiber - 0.5) * 44 + (micro - 0.5) * 24 - fineCrevice;
+    out.rough = 198 + (1 - rings) * 26 + (1 - fiber) * 22 + fineCrevice * 0.35;
+  });
+}
+
+/**
+ * Traditional cinnabar lacquered architectural door & gate wood with vertical plank joinery and satin polish.
+ */
+function buildLacquerWoodPbr(size: ProceduralTextureSize, maxAniso: number): PbrTextureSet {
+  return createSyncedPbrMaps(size, 1.2, 1.2, maxAniso, 0.88, (sx, _sy, u, v, out) => {
+    const plankW = 42.6667;
+    const plank = Math.floor(sx / plankW);
+    const localX = sx - plank * plankW;
+    const seamDist = Math.min(localX, plankW - localX);
+
+    const fiber = tileFbm(u * 5, v * 0.6, 8, 4, 3821);
+    const lacquerCoat = tileFbm(u, v, 5, 3, 3889);
+    const plankShift = (hash2(plank, 9, 3917) - 0.5) * 12;
+
+    if (seamDist < 1.8) {
+      const t = seamDist / 1.8;
+      out.r = 76 + plankShift * 0.4;
+      out.g = 22 + plankShift * 0.2;
+      out.b = 22 + plankShift * 0.2;
+      out.bump = 24 + t * 52;
+      out.rough = 242;
+    } else {
+      const bevel = Math.min(1, (seamDist - 1.8) / 2.6);
+      const streak = (fiber - 0.5) * 16 + (lacquerCoat - 0.5) * 14 + plankShift;
+      out.r = 144 + streak;
+      out.g = 40 + streak * 0.36;
+      out.b = 42 + streak * 0.38;
+      out.bump = 138 + bevel * 52 + (fiber - 0.5) * 34 + (lacquerCoat - 0.5) * 16;
+      // Satin brushed lacquer on plank faces, matte patina tucked into recessed seams
+      out.rough = 128 - bevel * 14 + (1 - lacquerCoat) * 36 + (1 - fiber) * 20;
+    }
+  });
+}
+
+/**
+ * Hanbaiyu (汉白玉) carved marble with soft cloudy mineral veins and subtle ashlar joints.
+ */
+function buildWhiteMarblePbr(size: ProceduralTextureSize, maxAniso: number): PbrTextureSet {
+  return createSyncedPbrMaps(size, 1.4, 1.4, maxAniso, 0.56, (sx, sy, u, v, out) => {
+    const rowH = 64;
+    const colW = 128;
+    const row = Math.floor(sy / rowH);
+    const localY = sy - row * rowH;
+    const shiftedX = (sx + (row % 2 === 0 ? 0 : 64)) % 256;
+    const col = Math.floor(shiftedX / colW);
+    const localX = shiftedX - col * colW;
+    const seam = Math.min(localY, rowH - localY, localX, colW - localX);
+
+    const cloud = tileFbm(u, v, 4, 4, 4007);
+    const fine = tileFbm(u, v, 18, 3, 4057);
+    const veinWave = Math.abs(Math.sin((u * 2.2 + v * 1.4 + cloud * 1.35) * Math.PI * 2));
+    const vein = Math.pow(1 - veinWave, 4.5);
+    const blockTint = (hash2(col, row, 4091) - 0.5) * 8;
+
+    if (seam < 1.5) {
+      const t = seam / 1.5;
+      out.r = 188 + blockTint * 0.4;
+      out.g = 182 + blockTint * 0.4;
+      out.b = 171 + blockTint * 0.4;
+      out.bump = 56 + t * 52;
+      out.rough = 228;
+    } else {
+      const bevel = Math.min(1, (seam - 1.5) / 2.6);
+      const wash = (cloud - 0.5) * 14 + (fine - 0.5) * 8 + blockTint - vein * 22;
+      out.r = 230 + wash;
+      out.g = 225 + wash * 0.96;
+      out.b = 214 + wash * 0.9 + vein * 4;
+      out.bump = 154 + bevel * 34 + (fine - 0.5) * 24 - vein * 18;
+      out.rough = 156 - bevel * 14 + (1 - cloud) * 30 + vein * 24;
+    }
+  });
+}
+
 // ---------------------------------------------------------------------------
 // 4) Procedural Seamless Water Wave Normal Map & Warm-Glow Sprite Texture
 // ---------------------------------------------------------------------------
@@ -1150,6 +1246,9 @@ export class PbrTextureLibrary {
   private dirtRoad: PbrTextureSet | null = null;
   private outerFarmland: PbrTextureSet | null = null;
   private coreMeadowDetail: DetailPbrMaps | null = null;
+  private woodTimber: PbrTextureSet | null = null;
+  private lacquerWood: PbrTextureSet | null = null;
+  private whiteMarble: PbrTextureSet | null = null;
   private waterWaveNormal: THREE.CanvasTexture | null = null;
   private warmGlowSprite: THREE.CanvasTexture | null = null;
   private edgeContactAo: THREE.CanvasTexture | null = null;
@@ -1239,6 +1338,27 @@ export class PbrTextureLibrary {
     return this.coreMeadowDetail;
   }
 
+  public getWoodTimberPbr(): PbrTextureSet {
+    if (!this.woodTimber) {
+      this.woodTimber = buildWoodTimberPbr(this.textureSize, this.maxAniso);
+    }
+    return this.woodTimber;
+  }
+
+  public getLacquerWoodPbr(): PbrTextureSet {
+    if (!this.lacquerWood) {
+      this.lacquerWood = buildLacquerWoodPbr(this.textureSize, this.maxAniso);
+    }
+    return this.lacquerWood;
+  }
+
+  public getWhiteMarblePbr(): PbrTextureSet {
+    if (!this.whiteMarble) {
+      this.whiteMarble = buildWhiteMarblePbr(this.textureSize, this.maxAniso);
+    }
+    return this.whiteMarble;
+  }
+
   public getWaterWaveNormalMap(): THREE.CanvasTexture {
     if (!this.waterWaveNormal) {
       this.waterWaveNormal = buildWaterWaveNormalMap(this.textureSize, this.maxAniso);
@@ -1304,6 +1424,12 @@ export class PbrTextureLibrary {
     this.dirtRoad = null;
     this.disposeSet(this.outerFarmland);
     this.outerFarmland = null;
+    this.disposeSet(this.woodTimber);
+    this.woodTimber = null;
+    this.disposeSet(this.lacquerWood);
+    this.lacquerWood = null;
+    this.disposeSet(this.whiteMarble);
+    this.whiteMarble = null;
     if (this.coreMeadowDetail) {
       this.coreMeadowDetail.map.dispose();
       this.coreMeadowDetail.normalMap.dispose();

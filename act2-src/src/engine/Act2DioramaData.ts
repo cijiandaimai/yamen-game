@@ -1338,4 +1338,3 @@ export function pickFallbackEntityAtGroundPt(
 
   return null;
 }
-

@@ -1569,7 +1569,19 @@ export class Act2Step3Engine {
       roughness: 0.92,
       envMapIntensity: 0.42,
     });
-    this.timberMaterial = new THREE.MeshStandardMaterial({ color: '#613c21', roughness: 0.82, envMapIntensity: 0.38 });
+    const woodTimberPbr = this.pbrLib.getWoodTimberPbr();
+    const lacquerWoodPbr = this.pbrLib.getLacquerWoodPbr();
+    this.timberMaterial = new THREE.MeshStandardMaterial({
+      color: '#decbb8',
+      map: woodTimberPbr.map,
+      normalMap: woodTimberPbr.normalMap,
+      normalScale: new THREE.Vector2(0.76, 0.76),
+      bumpMap: woodTimberPbr.bumpMap,
+      bumpScale: 0.028,
+      roughnessMap: woodTimberPbr.roughnessMap,
+      roughness: 1.0,
+      envMapIntensity: 0.42,
+    });
     this.plinthMaterial = new THREE.MeshStandardMaterial({
       map: bluestonePbr.map,
       normalMap: bluestonePbr.normalMap,
@@ -1581,8 +1593,28 @@ export class Act2Step3Engine {
       metalness: 0.0,
       envMapIntensity: 0.36,
     });
-    this.doorMaterial = new THREE.MeshStandardMaterial({ color: '#8a2328', roughness: 0.56, envMapIntensity: 0.55 });
-    this.fadedDoorMaterial = new THREE.MeshStandardMaterial({ color: '#5c362e', roughness: 0.9, envMapIntensity: 0.28 });
+    this.doorMaterial = new THREE.MeshStandardMaterial({
+      color: '#ebd5cf',
+      map: lacquerWoodPbr.map,
+      normalMap: lacquerWoodPbr.normalMap,
+      normalScale: new THREE.Vector2(0.78, 0.78),
+      bumpMap: lacquerWoodPbr.bumpMap,
+      bumpScale: 0.028,
+      roughnessMap: lacquerWoodPbr.roughnessMap,
+      roughness: 0.88,
+      metalness: 0.04,
+      envMapIntensity: 0.58,
+    });
+    this.fadedDoorMaterial = new THREE.MeshStandardMaterial({
+      color: '#5c362e',
+      normalMap: lacquerWoodPbr.normalMap,
+      normalScale: new THREE.Vector2(0.68, 0.68),
+      bumpMap: lacquerWoodPbr.bumpMap,
+      bumpScale: 0.026,
+      roughnessMap: woodTimberPbr.roughnessMap,
+      roughness: 1.0,
+      envMapIntensity: 0.28,
+    });
     const winTex = createLatticeWindowTexture();
     winTex.anisotropy = maxAniso;
     this.windowMaterial = new THREE.MeshStandardMaterial({
@@ -1684,7 +1716,16 @@ export class Act2Step3Engine {
       roughness: 1.0,
       envMapIntensity: 0.34,
     });
-    this.scaffoldMaterial = new THREE.MeshStandardMaterial({ color: '#c8a566', roughness: 0.85, envMapIntensity: 0.36 });
+    this.scaffoldMaterial = new THREE.MeshStandardMaterial({
+      color: '#d8ba82',
+      normalMap: woodTimberPbr.normalMap,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      bumpMap: woodTimberPbr.bumpMap,
+      bumpScale: 0.022,
+      roughnessMap: woodTimberPbr.roughnessMap,
+      roughness: 0.96,
+      envMapIntensity: 0.36,
+    });
 
     // Shared Soft Wall-Base & Tree Contact AO Materials (warm-umber crevice contact, zero harsh plates)
     this.edgeAoMaterial = new THREE.MeshBasicMaterial({
@@ -1717,9 +1758,14 @@ export class Act2Step3Engine {
     });
     // Shared Architectural Under-Eave Shadow Fascia & Lived-In Courtyard Micro-Prop Materials
     this.eaveSoffitMaterial = new THREE.MeshStandardMaterial({
-      color: '#463324',
-      roughness: 0.92,
-      envMapIntensity: 0.24,
+      color: '#523c2b',
+      normalMap: woodTimberPbr.normalMap,
+      normalScale: new THREE.Vector2(0.58, 0.58),
+      bumpMap: woodTimberPbr.bumpMap,
+      bumpScale: 0.022,
+      roughnessMap: woodTimberPbr.roughnessMap,
+      roughness: 0.96,
+      envMapIntensity: 0.26,
     });
     this.courtyardVatMaterial = new THREE.MeshStandardMaterial({
       color: '#6b5342',
@@ -1734,9 +1780,15 @@ export class Act2Step3Engine {
       envMapIntensity: 1.1,
     });
     this.courtyardFirewoodMaterial = new THREE.MeshStandardMaterial({
-      color: '#8f6944',
-      roughness: 0.92,
-      envMapIntensity: 0.28,
+      color: '#a88159',
+      map: woodTimberPbr.map,
+      normalMap: woodTimberPbr.normalMap,
+      normalScale: new THREE.Vector2(0.66, 0.66),
+      bumpMap: woodTimberPbr.bumpMap,
+      bumpScale: 0.026,
+      roughnessMap: woodTimberPbr.roughnessMap,
+      roughness: 0.98,
+      envMapIntensity: 0.3,
     });
     this.shopPennantMaterial = new THREE.MeshStandardMaterial({
       color: '#b44838',
@@ -2745,6 +2797,8 @@ export class Act2Step3Engine {
     const blueBrickPbr = this.pbrLib.getWallPaintPbr('blue_brick');
     const farmlandPbr = this.pbrLib.getOuterFarmlandPbr();
     const meadowDetail = this.pbrLib.getCoreMeadowDetailMaps();
+    const woodTimberPbr = this.pbrLib.getWoodTimberPbr();
+    const lacquerWoodPbr = this.pbrLib.getLacquerWoodPbr();
 
     for (const style of WALL_PAINT_LIST) {
       const pbr = this.pbrLib.getWallPaintPbr(style);
@@ -2789,8 +2843,20 @@ export class Act2Step3Engine {
     };
 
     bindDetail(this.ridgeMaterial, bluestonePbr);
+    this.timberMaterial.map = woodTimberPbr.map;
+    bindDetail(this.timberMaterial, woodTimberPbr);
     this.plinthMaterial.map = bluestonePbr.map;
     bindDetail(this.plinthMaterial, bluestonePbr);
+    this.doorMaterial.map = lacquerWoodPbr.map;
+    bindDetail(this.doorMaterial, lacquerWoodPbr);
+    this.fadedDoorMaterial.normalMap = lacquerWoodPbr.normalMap;
+    this.fadedDoorMaterial.bumpMap = lacquerWoodPbr.bumpMap;
+    this.fadedDoorMaterial.roughnessMap = woodTimberPbr.roughnessMap;
+    this.fadedDoorMaterial.needsUpdate = true;
+    bindDetail(this.scaffoldMaterial, woodTimberPbr);
+    bindDetail(this.eaveSoffitMaterial, woodTimberPbr);
+    this.courtyardFirewoodMaterial.map = woodTimberPbr.map;
+    bindDetail(this.courtyardFirewoodMaterial, woodTimberPbr);
     bindDetail(this.chimneyMaterial, blueBrickPbr);
     bindDetail(this.rubbleMaterial, bluestonePbr);
     this.farFarmlandMat.map = farmlandPbr.map;
@@ -2884,6 +2950,8 @@ export class Act2Step3Engine {
     let sunGlowStrength = 0.42;
     let starStrength = 0.0;
     let warmHaloOpacity = 0;
+    let fogNear = 110;
+    let fogFar = 680;
     let sunPos: [number, number, number] = [34, 34, 24];
 
     if (time === 'dawn') {
@@ -2893,17 +2961,19 @@ export class Act2Step3Engine {
       midSkyHex = season === 'winter' ? '#ccd8e3' : '#dcd8d8';
       groundBounceHex = season === 'winter' ? '#b5bec7' : '#a0aa92';
       sunGlowHex = '#ffe0ba';
-      sunGlowStrength = 0.60;
+      sunGlowStrength = 0.64;
+      fogNear = 96;
+      fogFar = 580;
       this.hemiLight.color.set('#e4ecf2');
-      this.hemiLight.groundColor.set('#5e7254');
-      this.hemiLight.intensity = 0.68;
-      this.sunLight.color.set('#ffe1b8');
-      this.sunLight.intensity = 2.05;
-      this.rimLight.color.set('#a5c5e6');
-      this.rimLight.intensity = 0.30;
-      this.windowMaterial.emissiveIntensity = 0.42;
-      this.lanternMaterial.emissiveIntensity = 0.8;
-      this.renderer.toneMappingExposure = 0.98;
+      this.hemiLight.groundColor.set('#5c7052');
+      this.hemiLight.intensity = 0.66;
+      this.sunLight.color.set('#ffddb0');
+      this.sunLight.intensity = 2.12;
+      this.rimLight.color.set('#9ec2e8');
+      this.rimLight.intensity = 0.34;
+      this.windowMaterial.emissiveIntensity = 0.44;
+      this.lanternMaterial.emissiveIntensity = 0.85;
+      this.renderer.toneMappingExposure = 0.99;
       sunPos = [42, 22, -16];
     } else if (time === 'day') {
       skyHex = season === 'winter' ? '#dce7f0' : season === 'autumn' ? '#e9e9dc' : '#d8ebf3';
@@ -2927,17 +2997,19 @@ export class Act2Step3Engine {
       groundBounceHex =
         season === 'winter' ? '#c4ced6' : season === 'autumn' ? '#c8be99' : '#9ab489';
       sunGlowHex = '#fff4da';
-      sunGlowStrength = 0.34;
+      sunGlowStrength = 0.36;
+      fogNear = 115;
+      fogFar = 700;
       this.hemiLight.color.set('#f6f0e4');
-      this.hemiLight.groundColor.set(season === 'winter' ? '#92a2ad' : '#587448');
-      this.hemiLight.intensity = 0.66;
-      this.sunLight.color.set('#ffefd0');
-      this.sunLight.intensity = 2.15;
-      this.rimLight.color.set('#b2d2ea');
-      this.rimLight.intensity = 0.30;
+      this.hemiLight.groundColor.set(season === 'winter' ? '#92a2ad' : '#557046');
+      this.hemiLight.intensity = 0.64;
+      this.sunLight.color.set('#ffeecb');
+      this.sunLight.intensity = 2.22;
+      this.rimLight.color.set('#a8cde8');
+      this.rimLight.intensity = 0.34;
       this.windowMaterial.emissiveIntensity = 0.18;
       this.lanternMaterial.emissiveIntensity = 0.42;
-      this.renderer.toneMappingExposure = 0.97;
+      this.renderer.toneMappingExposure = 0.98;
       sunPos = [34, 34, 24];
     } else if (time === 'sunset') {
       skyHex = '#efc59f';
@@ -2946,18 +3018,20 @@ export class Act2Step3Engine {
       midSkyHex = '#cc8983';
       groundBounceHex = '#92735b';
       sunGlowHex = '#ff9c5a';
-      sunGlowStrength = 0.80;
-      warmHaloOpacity = preset.glowSprites && !this.isSoftwareWebGL ? 0.44 : 0;
+      sunGlowStrength = 0.84;
+      fogNear = 92;
+      fogFar = 560;
+      warmHaloOpacity = preset.glowSprites && !this.isSoftwareWebGL ? 0.46 : 0;
       this.hemiLight.color.set('#f4c79f');
-      this.hemiLight.groundColor.set('#584a3e');
-      this.hemiLight.intensity = 0.60;
-      this.sunLight.color.set('#ffa05c');
-      this.sunLight.intensity = 2.28;
-      this.rimLight.color.set('#8895cc');
-      this.rimLight.intensity = 0.34;
-      this.windowMaterial.emissiveIntensity = 0.95;
-      this.lanternMaterial.emissiveIntensity = 1.45;
-      this.renderer.toneMappingExposure = 0.97;
+      this.hemiLight.groundColor.set('#56473b');
+      this.hemiLight.intensity = 0.58;
+      this.sunLight.color.set('#ff9c54');
+      this.sunLight.intensity = 2.34;
+      this.rimLight.color.set('#8494d0');
+      this.rimLight.intensity = 0.38;
+      this.windowMaterial.emissiveIntensity = 0.98;
+      this.lanternMaterial.emissiveIntensity = 1.5;
+      this.renderer.toneMappingExposure = 0.98;
       sunPos = [-40, 18, 24];
     } else {
       skyHex = '#1b263e';
@@ -2966,19 +3040,21 @@ export class Act2Step3Engine {
       midSkyHex = '#17233c';
       groundBounceHex = '#192232';
       sunGlowHex = '#acc8f4';
-      sunGlowStrength = 0.28;
-      starStrength = 0.9;
-      warmHaloOpacity = preset.glowSprites && !this.isSoftwareWebGL ? 0.76 : 0;
-      this.hemiLight.color.set('#6280ba');
-      this.hemiLight.groundColor.set('#22302a');
-      this.hemiLight.intensity = 0.46;
-      this.sunLight.color.set('#a4bff0');
-      this.sunLight.intensity = 1.08;
-      this.rimLight.color.set('#4c689b');
-      this.rimLight.intensity = 0.26;
-      this.windowMaterial.emissiveIntensity = 1.6;
-      this.lanternMaterial.emissiveIntensity = 2.15;
-      this.renderer.toneMappingExposure = 1.03;
+      sunGlowStrength = 0.3;
+      starStrength = 0.92;
+      fogNear = 84;
+      fogFar = 520;
+      warmHaloOpacity = preset.glowSprites && !this.isSoftwareWebGL ? 0.78 : 0;
+      this.hemiLight.color.set('#6482be');
+      this.hemiLight.groundColor.set('#202e28');
+      this.hemiLight.intensity = 0.45;
+      this.sunLight.color.set('#a8c4f5');
+      this.sunLight.intensity = 1.12;
+      this.rimLight.color.set('#506fa6');
+      this.rimLight.intensity = 0.3;
+      this.windowMaterial.emissiveIntensity = 1.65;
+      this.lanternMaterial.emissiveIntensity = 2.22;
+      this.renderer.toneMappingExposure = 1.04;
       sunPos = [-22, 34, -22];
     }
 
@@ -2987,6 +3063,8 @@ export class Act2Step3Engine {
 
     this.scene.background = new THREE.Color(skyHex);
     this.fog.color.set(fogHex);
+    this.fog.near = fogNear;
+    this.fog.far = fogFar;
     this.sunLight.position.set(
       this.controls.target.x + sunPos[0],
       sunPos[1],

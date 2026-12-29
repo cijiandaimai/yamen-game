@@ -36,7 +36,7 @@ const BLUR_FRAG = /* glsl */ `
   }
 `;
 
-// Composites linear scene + soft bloom with restrained Tiny Glade warm diorama vignette & ACESFilmic tone mapping
+// Composites linear scene + soft bloom with restrained Tiny Glade warm diorama grading, vignette & ACESFilmic tone mapping
 const COMPOSITE_FRAG = /* glsl */ `
   uniform sampler2D tScene;
   uniform sampler2D tBloom;
@@ -47,16 +47,26 @@ const COMPOSITE_FRAG = /* glsl */ `
     vec3 glow = texture2D(tBloom, vUv).rgb;
     vec3 col = base + glow * uStrength;
 
-    // Gentle miniature diorama edge softness (restrained ~7.5% corner falloff, never dark or heavy)
+    // Gentle miniature diorama edge softness (restrained ~8% corner falloff, never dark or heavy)
     vec2 centered = (vUv - 0.5) * vec2(1.08, 1.0);
     float dist = length(centered);
-    float vig = 1.0 - smoothstep(0.46, 0.98, dist) * 0.085;
+    float vig = 1.0 - smoothstep(0.46, 0.98, dist) * 0.082;
     col *= vig;
 
-    // Subtle warm sunlit shadow lift to avoid muddy/harsh blacks
+    // Lightweight filmic color grading: cool-ink shadow depth + warm-sunlit highlight kiss + subtle vibrance
     float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    float shadowMask = 1.0 - smoothstep(0.0, 0.24, lum);
-    col += vec3(0.008, 0.009, 0.011) * shadowMask;
+    float shadowMask = 1.0 - smoothstep(0.0, 0.28, lum);
+    float highlightMask = smoothstep(0.42, 1.15, lum);
+    col += vec3(0.006, 0.009, 0.014) * shadowMask;
+    col *= mix(vec3(1.0), vec3(1.032, 1.01, 0.976), highlightMask * 0.65);
+
+    // Subtle saturation & midtone clarity without crushing shadows or clipping skies
+    float maxC = max(col.r, max(col.g, col.b));
+    float minC = min(col.r, min(col.g, col.b));
+    float sat = maxC - minC;
+    vec3 lumaVec = vec3(lum);
+    col = mix(lumaVec, col, 1.0 + (1.0 - clamp(sat * 1.4, 0.0, 1.0)) * 0.08);
+    col = max(col, vec3(0.0));
 
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>

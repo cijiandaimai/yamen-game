@@ -120,6 +120,7 @@ import type {
   WallSegment,
 } from './types/act2';
 import {
+  claimPendingAct2Coins,
   clampEntityElevation,
   clampEntityScale,
   countGridBuildings,
@@ -364,6 +365,7 @@ export default function App() {
   const [preTestCoins, setPreTestCoins] = useState<number>(() => loadCountyState().state.coins);
   const infiniteFixMigratedThisBootRef = useRef(false);
   const userToggledInfiniteThisSessionRef = useRef(false);
+  const pendingCoinsCreditedThisBootRef = useRef(0);
 
   // Full Undo + Redo Stacks + Dedicated Independent Building-Move Undo Stack
   const [history, setHistory] = useState<HistorySnapshot[]>([]);
@@ -679,8 +681,13 @@ export default function App() {
   useEffect(() => {
     const { state: loadedCounty, recoveredFromCorruption } = loadCountyState();
     const loadedGlade = loadGladeWorkspace();
+    const pendingClaim = claimPendingAct2Coins(loadedCounty);
+    const creditedPendingCoins = pendingClaim.creditedCoins;
+    if (creditedPendingCoins > 0) {
+      pendingCoinsCreditedThisBootRef.current += creditedPendingCoins;
+    }
 
-    let initCounty = loadedCounty;
+    let initCounty = pendingClaim.state;
     let initWalls = loadedGlade.walls;
     let initBuildings = loadedGlade.buildings;
     let initTrees = loadedGlade.trees ?? [];
@@ -697,10 +704,11 @@ export default function App() {
       infiniteFixMigratedThisBootRef.current = true;
     }
     const initInfiniteMode = isTestQueryMode() ? true : loadedGlade.infiniteCoinsMode;
-    const initPreTestCoins =
+    const basePreTestCoins =
       typeof loadedGlade.preTestCoins === 'number' && Number.isFinite(loadedGlade.preTestCoins)
         ? Math.max(0, Math.round(loadedGlade.preTestCoins))
         : loadedCounty.coins;
+    const initPreTestCoins = basePreTestCoins + creditedPendingCoins;
 
     if (loadedGlade.migratedLegacyItems.length > 0) {
       const migrated = migrateLegacyGladeItems(loadedGlade.migratedLegacyItems);
@@ -765,7 +773,7 @@ export default function App() {
       const starterRooms = extractClosedRooms(initWalls);
       const starterModels = buildRenderModels(starterRooms, initBuildings, initWalls, 'brick');
       const gladePop = sumGladePopulation(starterModels);
-      initCounty = syncGladePopulationIntoCounty(loadedCounty, gladePop);
+      initCounty = syncGladePopulationIntoCounty(initCounty, gladePop);
       saveCountyState(initCounty);
       saveGladeWorkspace(
         initWalls,
@@ -785,22 +793,61 @@ export default function App() {
         {},
         [],
       );
-    } else if (
-      initTerrainStamps.length === 3 &&
-      initTerrainStamps.every((s) => s.id === 'yts_1' || s.id === 'yts_2' || s.id === 'yts_3')
-    ) {
-      // Untouched legacy starter terrain (only the 3 north hills, zero river/user stamps):
-      // seamlessly inherit the starter County Creek so default preview displays flowing water ripples.
-      initTerrainStamps = [...initTerrainStamps, ...YAMEN_STARTER_CREEK_STAMPS.map((s) => ({ ...s }))];
+    } else {
+      if (
+        initTerrainStamps.length === 3 &&
+        initTerrainStamps.every((s) => s.id === 'yts_1' || s.id === 'yts_2' || s.id === 'yts_3')
+      ) {
+        // Untouched legacy starter terrain (only the 3 north hills, zero river/user stamps):
+        // seamlessly inherit the starter County Creek so default preview displays flowing water ripples.
+        initTerrainStamps = [...initTerrainStamps, ...YAMEN_STARTER_CREEK_STAMPS.map((s) => ({ ...s }))];
+      }
+      if (creditedPendingCoins > 0 && loadedGlade.hasExistingSave) {
+        const syncedRooms = extractClosedRooms(initWalls);
+        const syncedModels = buildRenderModels(syncedRooms, initBuildings, initWalls, 'brick');
+        const syncedTowers = computeCityTowers(initCityWalls, initCityGates);
+        saveGladeWorkspace(
+          initWalls,
+          initBuildings,
+          toLegacyGladeMirror(syncedModels),
+          initTrees,
+          initCityWalls,
+          syncedTowers,
+          initCityGates,
+          initPaths,
+          initProps,
+          initTerrainStamps,
+          initTime,
+          initSeason,
+          initInfiniteMode,
+          initPreTestCoins,
+          initTowerOverrides,
+          initExtraTowers,
+        );
+      }
     }
+
+    wallsRef.current = initWalls;
+    buildingsRef.current = initBuildings;
+    treesRef.current = initTrees;
+    cityWallsRef.current = initCityWalls;
+    cityGatesRef.current = initCityGates;
+    cityTowerOverridesRef.current = initTowerOverrides;
+    extraCityTowersRef.current = initExtraTowers;
+    pathsRef.current = initPaths;
+    propsRef.current = initProps;
+    terrainStampsRef.current = initTerrainStamps;
+    timeRef.current = initTime;
+    seasonRef.current = initSeason;
+    infiniteCoinsRef.current = initInfiniteMode;
+    preTestCoinsRef.current = initPreTestCoins;
+    countyRef.current = initCounty;
 
     setWalls(initWalls);
     setBuildings(initBuildings);
     setTrees(initTrees);
     setCityWalls(initCityWalls);
     setCityGates(initCityGates);
-    cityTowerOverridesRef.current = initTowerOverrides;
-    extraCityTowersRef.current = initExtraTowers;
     setCityTowerOverrides(initTowerOverrides);
     setExtraCityTowers(initExtraTowers);
     setPaths(initPaths);
@@ -808,11 +855,13 @@ export default function App() {
     setTerrainStamps(initTerrainStamps);
     setTimeOfDay(initTime);
     setSeason(initSeason);
-    infiniteCoinsRef.current = initInfiniteMode;
-    preTestCoinsRef.current = initPreTestCoins;
     setInfiniteCoinsMode(initInfiniteMode);
     setPreTestCoins(initPreTestCoins);
     setCounty(initCounty);
+
+    if (creditedPendingCoins > 0) {
+      pushToast(`已入账待领取金币 +${creditedPendingCoins.toLocaleString()}🪙`, 'success');
+    }
 
     if (recoveredFromCorruption) {
       pushToast('检测到旧存档校验异常，已按原版规则重建初始县城存档', 'warn');
@@ -915,14 +964,46 @@ export default function App() {
     let cancelled = false;
     void store.init().then((res) => {
       if (cancelled) return;
+      const pendingDelta = pendingCoinsCreditedThisBootRef.current;
       if (res.hasNewerIdbState && res.envelope) {
         const hadContaminatedIdb =
           infiniteFixMigratedThisBootRef.current &&
           !userToggledInfiniteThisSessionRef.current &&
           !isTestQueryMode() &&
           res.envelope.payload.workspace.infiniteCoinsMode === true;
-        applyEnvelopeToAppState(res.envelope);
-        if (hadContaminatedIdb) {
+
+        let targetEnvelope = res.envelope;
+        if (pendingDelta > 0) {
+          pendingCoinsCreditedThisBootRef.current = 0;
+          const idbCounty = res.envelope.payload.county;
+          const idbWs = res.envelope.payload.workspace;
+          const baseCoins = Number.isFinite(idbCounty.coins) ? Math.max(0, Math.round(idbCounty.coins)) : 0;
+          const basePreTest =
+            typeof idbWs.preTestCoins === 'number' && Number.isFinite(idbWs.preTestCoins)
+              ? Math.max(0, Math.round(idbWs.preTestCoins))
+              : baseCoins;
+          const creditedCounty = saveCountyState({
+            ...idbCounty,
+            coins: baseCoins + pendingDelta,
+          });
+          targetEnvelope = {
+            ...res.envelope,
+            payload: {
+              ...res.envelope.payload,
+              county: creditedCounty,
+              workspace: {
+                ...idbWs,
+                infiniteCoinsMode: hadContaminatedIdb ? false : idbWs.infiniteCoinsMode,
+                preTestCoins: basePreTest + pendingDelta,
+              },
+            },
+          };
+        }
+
+        applyEnvelopeToAppState(targetEnvelope);
+        if (pendingDelta > 0) {
+          void store.save(targetEnvelope.payload);
+        } else if (hadContaminatedIdb) {
           const cleanedPayload = {
             ...res.envelope.payload,
             workspace: {
@@ -932,6 +1013,37 @@ export default function App() {
           };
           void store.save(cleanedPayload);
         }
+      } else if (pendingDelta > 0) {
+        pendingCoinsCreditedThisBootRef.current = 0;
+        const liveRooms = extractClosedRooms(wallsRef.current);
+        const liveModels = buildRenderModels(liveRooms, buildingsRef.current, wallsRef.current, 'brick');
+        const liveTowers = computeCityTowers(cityWallsRef.current, cityGatesRef.current);
+        void store.save({
+          county: countyRef.current,
+          workspace: {
+            version: 2,
+            walls: wallsRef.current,
+            buildings: buildingsRef.current,
+            trees: treesRef.current,
+            cityWalls: cityWallsRef.current,
+            cityTowers: liveTowers,
+            cityGates: cityGatesRef.current,
+            paths: pathsRef.current,
+            props: propsRef.current,
+            terrainStamps: terrainStampsRef.current,
+            timeOfDay: timeRef.current,
+            season: seasonRef.current,
+            infiniteCoinsMode: infiniteCoinsRef.current,
+            preTestCoins: preTestCoinsRef.current,
+            cityTowerOverrides:
+              Object.keys(cityTowerOverridesRef.current).length > 0
+                ? cityTowerOverridesRef.current
+                : undefined,
+            extraCityTowers:
+              extraCityTowersRef.current.length > 0 ? extraCityTowersRef.current : undefined,
+          },
+          legacyGladeMirror: toLegacyGladeMirror(liveModels),
+        });
       }
       void refreshRestorableBackupCount();
     });
@@ -7441,7 +7553,7 @@ export default function App() {
                         [
                           { id: 'path_flagstone', label: '石板路', cost: '3🪙/m', icon: Route },
                           { id: 'path_dirt', label: '土路', cost: '1🪙/m', icon: Waypoints },
-                          { id: 'prop_fence', label: '木栅', cost: '8🪙', icon: Fence },
+                          { id: 'prop_fence', label: '木栅', cost: '8������', icon: Fence },
                           { id: 'prop_arch', label: '牌坊', cost: '42🪙', icon: Landmark },
                           { id: 'prop_bridge', label: '石桥', cost: '48🪙', icon: Waves },
                           { id: 'prop_lantern', label: '宫灯', cost: '12🪙', icon: Lamp },

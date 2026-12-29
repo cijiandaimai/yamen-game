@@ -409,7 +409,7 @@ export interface GladeWorkspaceSave {
   terrainStamps?: TerrainStamp[];
   timeOfDay?: TimeOfDayPreset;
   season?: SeasonPreset;
-  /** Infinite-coins test mode toggle (defaults to true; never writes Infinity into yamenAct2) */
+  /** Infinite-coins test mode toggle (defaults to false; never writes Infinity into yamenAct2) */
   infiniteCoinsMode?: boolean;
   /** Preserved finite integer balance before entering infinite-coins test mode */
   preTestCoins?: number;

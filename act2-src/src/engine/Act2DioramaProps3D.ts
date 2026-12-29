@@ -56,6 +56,9 @@ export class Act2DioramaProps3D {
     const darkTilePbr = pbrLib.getRoofPaintPbr('dark_tile');
     const vermilionPbr = pbrLib.getWallPaintPbr('vermilion');
     const glazedOchrePbr = pbrLib.getRoofPaintPbr('glazed_ochre');
+    const woodTimberPbr = pbrLib.getWoodTimberPbr();
+    const lacquerWoodPbr = pbrLib.getLacquerWoodPbr();
+    const whiteMarblePbr = pbrLib.getWhiteMarblePbr();
 
     this.flagstoneMat = new THREE.MeshStandardMaterial({
       map: flagstonePbr.map,
@@ -97,8 +100,29 @@ export class Act2DioramaProps3D {
       roughness: 1.0,
       envMapIntensity: 0.36,
     });
-    this.timberMat = new THREE.MeshStandardMaterial({ color: '#6b4528', roughness: 0.82, envMapIntensity: 0.38 });
-    this.redTimberMat = new THREE.MeshStandardMaterial({ color: '#943531', roughness: 0.62, metalness: 0.02, envMapIntensity: 0.55 });
+    this.timberMat = new THREE.MeshStandardMaterial({
+      color: '#e5d4c2',
+      map: woodTimberPbr.map,
+      normalMap: woodTimberPbr.normalMap,
+      normalScale: new THREE.Vector2(0.75, 0.75),
+      bumpMap: woodTimberPbr.bumpMap,
+      bumpScale: 0.026,
+      roughnessMap: woodTimberPbr.roughnessMap,
+      roughness: 1.0,
+      envMapIntensity: 0.42,
+    });
+    this.redTimberMat = new THREE.MeshStandardMaterial({
+      color: '#efdad4',
+      map: lacquerWoodPbr.map,
+      normalMap: lacquerWoodPbr.normalMap,
+      normalScale: new THREE.Vector2(0.72, 0.72),
+      bumpMap: lacquerWoodPbr.bumpMap,
+      bumpScale: 0.024,
+      roughnessMap: lacquerWoodPbr.roughnessMap,
+      roughness: 0.92,
+      metalness: 0.03,
+      envMapIntensity: 0.58,
+    });
     this.stoneMat = new THREE.MeshStandardMaterial({
       color: '#b7b0a1',
       normalMap: bluestonePbr.normalMap,
@@ -159,22 +183,30 @@ export class Act2DioramaProps3D {
       side: THREE.DoubleSide,
     });
     this.unlitLanternMat = new THREE.MeshStandardMaterial({ color: '#8c7e6d', roughness: 0.9 });
-    // Calibrated Hanbaiyu white marble (汉白玉须弥座)
+    // Calibrated Hanbaiyu white marble (汉白玉须弥座) with procedural veined marble PBR maps
     this.whiteMarbleMat = new THREE.MeshStandardMaterial({
-      color: '#e4dfd3',
-      normalMap: bluestonePbr.normalMap,
-      normalScale: new THREE.Vector2(0.28, 0.28),
-      roughness: 0.76,
+      color: '#fbf8f0',
+      map: whiteMarblePbr.map,
+      normalMap: whiteMarblePbr.normalMap,
+      normalScale: new THREE.Vector2(0.52, 0.52),
+      bumpMap: whiteMarblePbr.bumpMap,
+      bumpScale: 0.018,
+      roughnessMap: whiteMarblePbr.roughnessMap,
+      roughness: 0.92,
       metalness: 0.02,
-      envMapIntensity: 0.48,
+      envMapIntensity: 0.56,
     });
     this.marbleTrimMat = new THREE.MeshStandardMaterial({
-      color: '#cfc8ba',
-      normalMap: bluestonePbr.normalMap,
-      normalScale: new THREE.Vector2(0.32, 0.32),
-      roughness: 0.8,
+      color: '#e5dfd2',
+      map: whiteMarblePbr.map,
+      normalMap: whiteMarblePbr.normalMap,
+      normalScale: new THREE.Vector2(0.58, 0.58),
+      bumpMap: whiteMarblePbr.bumpMap,
+      bumpScale: 0.022,
+      roughnessMap: whiteMarblePbr.roughnessMap,
+      roughness: 0.96,
       metalness: 0.02,
-      envMapIntensity: 0.44,
+      envMapIntensity: 0.5,
     });
     this.palaceWallMat = new THREE.MeshStandardMaterial({
       map: vermilionPbr.map,
@@ -269,6 +301,9 @@ export class Act2DioramaProps3D {
     const darkTilePbr = pbrLib.getRoofPaintPbr('dark_tile');
     const vermilionPbr = pbrLib.getWallPaintPbr('vermilion');
     const glazedOchrePbr = pbrLib.getRoofPaintPbr('glazed_ochre');
+    const woodTimberPbr = pbrLib.getWoodTimberPbr();
+    const lacquerWoodPbr = pbrLib.getLacquerWoodPbr();
+    const whiteMarblePbr = pbrLib.getWhiteMarblePbr();
 
     const bindFull = (mat: THREE.MeshStandardMaterial, pbr: ReturnType<PbrTextureLibrary['getFlagstonePbr']>) => {
       mat.map = pbr.map;
@@ -289,14 +324,14 @@ export class Act2DioramaProps3D {
     this.dirtMat.alphaMap = pbrLib.getDirtRoadAlphaTexture();
     this.dirtMat.needsUpdate = true;
     bindDetail(this.curbMat, bluestonePbr);
+    bindFull(this.timberMat, woodTimberPbr);
+    bindFull(this.redTimberMat, lacquerWoodPbr);
     bindDetail(this.stoneMat, bluestonePbr);
     bindDetail(this.darkTileMat, darkTilePbr);
     bindFull(this.palaceWallMat, vermilionPbr);
     bindFull(this.glazedRoofMat, glazedOchrePbr);
-    this.whiteMarbleMat.normalMap = bluestonePbr.normalMap;
-    this.whiteMarbleMat.needsUpdate = true;
-    this.marbleTrimMat.normalMap = bluestonePbr.normalMap;
-    this.marbleTrimMat.needsUpdate = true;
+    bindFull(this.whiteMarbleMat, whiteMarblePbr);
+    bindFull(this.marbleTrimMat, whiteMarblePbr);
   }
 
   public getPickableObjects(): THREE.Object3D[] {

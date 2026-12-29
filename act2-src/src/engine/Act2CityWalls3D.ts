@@ -207,8 +207,31 @@ export class Act2CityWalls3D {
       }),
     };
 
-    this.timberMat = new THREE.MeshStandardMaterial({ color: '#7a2520', roughness: 0.68, metalness: 0.04, envMapIntensity: 0.5 });
-    this.gateDoorMat = new THREE.MeshStandardMaterial({ color: '#781d1d', roughness: 0.62, metalness: 0.06, envMapIntensity: 0.55 });
+    const lacquerPbr = pbrLib.getLacquerWoodPbr();
+    this.timberMat = new THREE.MeshStandardMaterial({
+      color: '#cfa69c',
+      map: lacquerPbr.map,
+      normalMap: lacquerPbr.normalMap,
+      normalScale: new THREE.Vector2(0.7, 0.7),
+      bumpMap: lacquerPbr.bumpMap,
+      bumpScale: 0.024,
+      roughnessMap: lacquerPbr.roughnessMap,
+      roughness: 0.96,
+      metalness: 0.04,
+      envMapIntensity: 0.54,
+    });
+    this.gateDoorMat = new THREE.MeshStandardMaterial({
+      color: '#cf9e98',
+      map: lacquerPbr.map,
+      normalMap: lacquerPbr.normalMap,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      bumpMap: lacquerPbr.bumpMap,
+      bumpScale: 0.032,
+      roughnessMap: lacquerPbr.roughnessMap,
+      roughness: 0.9,
+      metalness: 0.06,
+      envMapIntensity: 0.58,
+    });
     this.ridgeMat = new THREE.MeshStandardMaterial({
       color: '#272f38',
       normalMap: bluestonePbr.normalMap,
@@ -264,6 +287,7 @@ export class Act2CityWalls3D {
     const stonePbr = pbrLib.getCityWallPbr('stone');
     const bluestonePbr = pbrLib.getBluestonePlinthPbr();
     const darkTilePbr = pbrLib.getRoofPaintPbr('dark_tile');
+    const lacquerPbr = pbrLib.getLacquerWoodPbr();
 
     const bindFull = (mat: THREE.MeshStandardMaterial, pbr: ReturnType<PbrTextureLibrary['getCityWallPbr']>) => {
       mat.map = pbr.map;
@@ -289,6 +313,8 @@ export class Act2CityWalls3D {
     bindDetail(this.roofMats.brick, darkTilePbr);
     bindDetail(this.roofMats.stone, darkTilePbr);
     bindDetail(this.ridgeMat, bluestonePbr);
+    bindFull(this.timberMat, lacquerPbr);
+    bindFull(this.gateDoorMat, lacquerPbr);
   }
 
   public getPickableGateMeshes(): THREE.Object3D[] {

@@ -28,6 +28,7 @@ export const KEY_ACT2_SAVE = 'yamenAct2';
 export const KEY_GLADE_LEGACY = 'yamenGlade';
 export const KEY_GLADE_V2 = 'yamenGladeV2';
 export const KEY_INFINITE_COINS_FIX_V1 = 'yamenAct2InfiniteFixV1';
+export const KEY_PENDING_COINS = 'yamenAct2PendingCoinsV1';
 export const STATE_SYNC_EVENT = 'yamen-act2-state-sync';
 
 export function isTestQueryMode(search?: string): boolean {
@@ -242,6 +243,90 @@ export function saveCountyState(state: CountySaveData): CountySaveData {
     // Ignore storage quota errors cleanly
   }
   return next;
+}
+
+/**
+ * Safely parses `yamenAct2PendingCoinsV1` raw string value.
+ * Returns a positive finite integer, or 0 for empty, non-numeric, negative, zero, NaN, or Infinity values.
+ */
+export function parsePendingAct2Coins(raw: string | null | undefined): number {
+  if (typeof raw !== 'string') return 0;
+  const trimmed = raw.trim();
+  if (!trimmed) return 0;
+  if (!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(trimmed)) return 0;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  const credited = Math.floor(parsed);
+  return credited > 0 ? credited : 0;
+}
+
+/**
+ * Reads `yamenAct2PendingCoinsV1` on startup, adds any valid positive coin balance to `county.coins`,
+ * persists the updated save, and removes `yamenAct2PendingCoinsV1` immediately to prevent double-crediting.
+ * Invalid values (non-numeric, negative, zero, empty) are safely ignored without throwing.
+ */
+export function claimPendingAct2Coins(
+  county: CountySaveData,
+  options?: {
+    storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
+    persist?: boolean;
+  },
+): { state: CountySaveData; creditedCoins: number } {
+  const store =
+    options?.storage !== undefined
+      ? options.storage
+      : typeof localStorage !== 'undefined'
+        ? localStorage
+        : null;
+
+  let raw: string | null = null;
+  try {
+    raw = store?.getItem(KEY_PENDING_COINS) ?? null;
+  } catch {
+    return { state: county, creditedCoins: 0 };
+  }
+
+  const creditedCoins = parsePendingAct2Coins(raw);
+  if (creditedCoins <= 0) {
+    return { state: county, creditedCoins: 0 };
+  }
+
+  const baseCoins = Number.isFinite(county.coins) ? Math.max(0, Math.round(county.coins)) : 0;
+  const updated: CountySaveData = {
+    ...county,
+    coins: baseCoins + creditedCoins,
+  };
+
+  let persisted: CountySaveData;
+  if (options?.persist !== false) {
+    if (typeof localStorage !== 'undefined' && store === localStorage) {
+      persisted = saveCountyState(updated);
+    } else {
+      const next: CountySaveData = {
+        ...updated,
+        _s: computeLegacySig(getAct2SigTuple(updated)),
+      };
+      try {
+        store?.setItem(KEY_ACT2_SAVE, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors cleanly
+      }
+      persisted = next;
+    }
+  } else {
+    persisted = {
+      ...updated,
+      _s: computeLegacySig(getAct2SigTuple(updated)),
+    };
+  }
+
+  try {
+    store?.removeItem(KEY_PENDING_COINS);
+  } catch {
+    // Ignore storage removal errors cleanly
+  }
+
+  return { state: persisted, creditedCoins };
 }
 
 export function getCountyRating(totalBuildings: number): {

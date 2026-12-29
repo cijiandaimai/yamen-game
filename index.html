@@ -2208,7 +2208,7 @@ function startWave(){
 function spawnEnemy(type){
   var d = ENEMY_DEFS[type];
   var lane = Math.floor(Math.random()*LANES.length);
-  var clearN=0;try{clearN=JSON.parse(localStorage.getItem("yamenSaveV1")||"{}").clears||0;}catch(e){} if(typeof clearN!=="number"||!isFinite(clearN)||clearN<0)clearN=0; clearN=Math.min(50,Math.floor(clearN)); /*存档异型/极大clears防NaN/Infinity血量*/ var diffMul=Math.pow(1.1,clearN); var scale = state.hard ? 1.15*Math.pow(1.12,Math.min(state.wave,6)-1)*Math.pow(1.10,Math.max(0,Math.min(state.wave,12)-6))*Math.pow(1.08,Math.max(0,state.wave-12)) : (1 + (state.wave-1)*0.12)*diffMul;
+  var clearN=0;try{clearN=JSON.parse(localStorage.getItem("yamenSaveV1")||"{}").clears||0;}catch(e){} if(typeof clearN!=="number"||!isFinite(clearN)||clearN<0)clearN=0; clearN=Math.min(50,Math.floor(clearN)); /*存档异型/极大clears防NaN/Infinity血量*/ var diffMul=Math.pow(1.1,clearN); var scale = (state.hard ? 1.15*Math.pow(1.12,Math.min(state.wave,6)-1)*Math.pow(1.10,Math.max(0,Math.min(state.wave,12)-6))*Math.pow(1.08,Math.max(0,state.wave-12)) : (1 + (state.wave-1)*0.12))*diffMul; /*挂件重打1.1^clears血攻同步,困难模式同样生效(设计方案)*/ 
   state.spawnCount=(state.spawnCount||0)+1;
   var elite = state.wave>=4 && state.spawnCount%8===0; /*精英怪:第4波起每8个出1个*/
   if(elite) scale*=2.2;
