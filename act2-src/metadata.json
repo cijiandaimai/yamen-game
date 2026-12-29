@@ -1,0 +1,8 @@
+{
+  "name": "Remix 第二幕县城建造",
+  "description": "《衙门小吏的逆袭》第二幕县城建造：兼容既有第一幕守卫与6×6县城经营，集成0.5m画墙闭合、建筑挂牌加降层、共享钱包存档与Three.js程序化五类古建屋顶。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

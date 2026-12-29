@@ -1,0 +1,532 @@
+@import "tailwindcss";
+
+@theme {
+  --color-xuan-bg: #f3e9d2;
+  --color-xuan-surface: #fff8ec;
+  --color-xuan-deep: #e8d8b7;
+  --color-ink: #2c1d11;
+  --color-ink-muted: #6f5841;
+  --color-cinnabar: #8a1f2d;
+  --color-cinnabar-bright: #b03a2e;
+  --color-gold: #b98a3c;
+  --color-gold-bright: #d4a64a;
+  --color-jade: #3c6e58;
+  --font-serif-cn: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --hud-edge-gap: 12px;
+  --hud-top-gap: 12px;
+}
+
+@media (max-width: 520px) {
+  :root {
+    --hud-edge-gap: 8px;
+    --hud-top-gap: 8px;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #f3e9d2;
+    color: var(--color-ink);
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+.font-serif-cn {
+  font-family: var(--font-serif-cn);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.xuan-paper-bg {
+  background-color: #f3e9d2;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(255, 250, 238, 0.72), transparent 52%),
+    radial-gradient(circle at 84% 78%, rgba(214, 189, 142, 0.34), transparent 56%);
+}
+
+/* High-opacity Xuan-paper surface (zero backdrop-filter so WebGL never stalls) */
+.xuan-card {
+  background-color: rgba(255, 249, 238, 0.96);
+  border: 1.5px solid rgba(185, 138, 60, 0.78);
+  box-shadow:
+    0 10px 28px rgba(38, 25, 14, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.seal-btn {
+  background: linear-gradient(180deg, #a62b38 0%, #8a1f2d 100%);
+  color: #fff8ec;
+  border: 1.5px solid #d4a64a;
+  box-shadow: 0 3px 10px rgba(138, 31, 45, 0.28);
+}
+
+.seal-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #b83341 0%, #992333 100%);
+}
+
+.seal-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Subtle miniature diorama optical framing (edge depth vignette without CSS backdrop-blur) */
+.diorama-vignette {
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(28, 22, 16, 0.16) 100%);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.material-strip-scroll {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.material-strip-scroll > * {
+  scroll-snap-align: start;
+}
+
+/* Draggable Translucent Floating Toolbars (alpha 0.78 + blur 8px, opaque on hover/focus, opacity 0.75 while dragging) */
+.xuan-glass {
+  background-color: rgba(255, 249, 238, 0.78);
+  border: 1px solid rgba(185, 138, 60, 0.44);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.72) inset,
+    0 6px 18px rgba(46, 30, 15, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease, opacity 150ms ease;
+}
+
+.xuan-glass:hover,
+.xuan-glass:focus-within,
+.xuan-glass[data-editing="true"] {
+  background-color: rgba(255, 249, 238, 0.96);
+  border-color: rgba(185, 138, 60, 0.68);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.88) inset,
+    0 10px 26px rgba(46, 30, 15, 0.18);
+}
+
+.xuan-glass[data-dragging="true"] {
+  opacity: 0.75;
+  background-color: rgba(255, 249, 238, 0.92);
+  border-color: rgba(185, 138, 60, 0.78);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 14px 32px rgba(46, 30, 15, 0.24);
+}
+
+/* Mid-tier mobile glass blur (6px) */
+html.mid-fx-glass .xuan-glass {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Low-end / Software WebGL or unsupported backdrop-filter fallback */
+html.low-fx-glass .xuan-glass {
+  background-color: rgba(255, 249, 238, 0.88);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html.low-fx-glass .xuan-glass:hover,
+html.low-fx-glass .xuan-glass:focus-within,
+html.low-fx-glass .xuan-glass[data-editing="true"] {
+  background-color: rgba(255, 249, 238, 0.97);
+}
+
+html.low-fx-glass .xuan-glass[data-dragging="true"] {
+  opacity: 0.75;
+  background-color: rgba(255, 249, 238, 0.94);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .xuan-glass {
+    background-color: rgba(255, 249, 238, 0.88);
+  }
+}
+
+.xuan-drag-handle {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.xuan-drag-handle:active {
+  cursor: grabbing;
+}
+
+.xuan-panel-avoid-anim {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.xuan-panel-avoid-anim[data-dragging="true"] {
+  transition: none !important;
+}
+
+@keyframes master-menu-popover-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.master-menu-popover-in {
+  animation: master-menu-popover-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: top left;
+}
+
+/* ===== 新手手势教学：轻量合成层动画（transform / opacity） ===== */
+@keyframes tut-drag-move {
+  0%, 12% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.95;
+  }
+  20% {
+    transform: translate(0px, 0px) scale(0.88);
+    opacity: 1;
+  }
+  68% {
+    transform: translate(34px, 20px) scale(0.88);
+    opacity: 1;
+  }
+  82% {
+    transform: translate(34px, 20px) scale(1.06);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(34px, 20px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes tut-drag-box {
+  0%, 18% {
+    transform: scale(0.15, 0.15);
+    opacity: 0;
+  }
+  24% {
+    opacity: 0.85;
+  }
+  68%, 85% {
+    transform: scale(1, 1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1, 1);
+    opacity: 0;
+  }
+}
+
+@keyframes tut-pinch-a {
+  0%, 10% {
+    transform: translate(0px, 0px);
+  }
+  45% {
+    transform: translate(-11px, -8px);
+  }
+  80% {
+    transform: translate(-5px, 6px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes tut-pinch-b {
+  0%, 10% {
+    transform: translate(0px, 0px);
+  }
+  45% {
+    transform: translate(11px, 8px);
+  }
+  80% {
+    transform: translate(5px, -6px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes tut-hold-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.25;
+  }
+  45% {
+    transform: scale(1.18);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translate(24px, -6px) scale(1.05);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(24px, -6px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes tut-hold-house {
+  0%, 42% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  52% {
+    transform: translate(0px, -4px) scale(1.06);
+  }
+  80% {
+    transform: translate(24px, -6px) scale(1.04);
+  }
+  92%, 100% {
+    transform: translate(24px, 0px) scale(1);
+  }
+}
+
+@keyframes tut-tap-ripple {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes tut-tree-pop {
+  0%, 15% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  38%, 82% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes tut-repair-pulse {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(-18deg) scale(1.06);
+  }
+  55% {
+    transform: rotate(10deg) scale(0.96);
+  }
+}
+
+@keyframes tut-undo-arc {
+  0%, 15% {
+    transform: rotate(22deg) scale(0.92);
+    opacity: 0.7;
+  }
+  55% {
+    transform: rotate(-18deg) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(22deg) scale(0.92);
+    opacity: 0.7;
+  }
+}
+
+@keyframes tut-check-pop {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tut-spotlight-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.6;
+  }
+}
+
+.tut-drag-finger {
+  animation: tut-drag-move 2.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.tut-drag-box {
+  animation: tut-drag-box 2.2s ease-in-out infinite;
+  transform-origin: 18px 18px;
+}
+
+.tut-pinch-a {
+  animation: tut-pinch-a 2.4s ease-in-out infinite;
+}
+
+.tut-pinch-b {
+  animation: tut-pinch-b 2.4s ease-in-out infinite;
+}
+
+.tut-hold-ring {
+  animation: tut-hold-ring 2.4s ease-in-out infinite;
+  transform-origin: 24px 32px;
+}
+
+.tut-hold-house {
+  animation: tut-hold-house 2.4s ease-in-out infinite;
+  transform-origin: 24px 32px;
+}
+
+.tut-tap-ripple {
+  animation: tut-tap-ripple 1.8s ease-out infinite;
+  transform-origin: center;
+}
+
+.tut-tree-pop {
+  animation: tut-tree-pop 2.1s ease-out infinite;
+  transform-origin: 48px 46px;
+}
+
+.tut-repair-pulse {
+  animation: tut-repair-pulse 1.8s ease-in-out infinite;
+  transform-origin: 50px 28px;
+}
+
+.tut-undo-arc {
+  animation: tut-undo-arc 1.9s ease-in-out infinite;
+  transform-origin: 40px 30px;
+}
+
+.tut-check-pop {
+  animation: tut-check-pop 0.36s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+.tut-spotlight-pulse {
+  animation: tut-spotlight-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes tut-panel-slide {
+  0%, 15% {
+    transform: translate(0px, 0px);
+  }
+  55%, 82% {
+    transform: translate(24px, 0px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes tut-anchor-hold {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes tut-anchor-slider {
+  0%, 10% {
+    transform: translate(0px, 0px);
+  }
+  48% {
+    transform: translate(13px, -16px);
+  }
+  78% {
+    transform: translate(4px, -22px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+.tut-panel-slide {
+  animation: tut-panel-slide 2.4s ease-in-out infinite;
+}
+
+.tut-anchor-hold {
+  animation: tut-anchor-hold 1.8s ease-in-out infinite;
+  transform-origin: 17px 36px;
+}
+
+.tut-anchor-slider {
+  animation: tut-anchor-slider 2.3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tut-drag-finger,
+  .tut-drag-box,
+  .tut-pinch-a,
+  .tut-pinch-b,
+  .tut-hold-ring,
+  .tut-hold-house,
+  .tut-tap-ripple,
+  .tut-tree-pop,
+  .tut-repair-pulse,
+  .tut-undo-arc,
+  .tut-check-pop,
+  .tut-spotlight-pulse,
+  .tut-panel-slide,
+  .tut-anchor-hold,
+  .tut-anchor-slider {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
