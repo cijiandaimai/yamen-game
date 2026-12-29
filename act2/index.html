@@ -12,6 +12,53 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+    <script>/*第一幕↔第二幕桥接:静音同步+通关金币领取(module前运行,全try/catch)*/
+(function(){
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function parse(k){try{var v=JSON.parse(get(k)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}
+/*静音:以第一幕yamen_bgm_muted为准,同步写入第二幕键*/
+var muted=get("yamen_bgm_muted");
+if(muted==="1"||muted==="0")set("yamenAct2Muted",muted);
+else{var m2=get("yamenAct2Muted");if(m2==="1"||m2==="0")set("yamen_bgm_muted",m2);}
+/*通关金币:act2Coins转待领取并清零防重复*/
+var sv=parse("yamenSaveV1")||{};
+var grant=Math.max(0,Math.floor(+sv.act2Coins||0));
+var pending=Math.max(0,Math.floor(+get("yamenAct2PendingCoinsV1")||0));
+if(grant>0){pending+=grant;sv.act2Coins=0;set("yamenSaveV1",JSON.stringify(sv));}
+if(pending<=0)return;
+function sig(o){var t=JSON.stringify(o),h=0;for(var i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))>>>0;return h.toString(36)}
+function resign(S){S._s=sig([S.coins,S.wood,S.stone,S.food,S.pop,S.day,(S.grid||[]).join(",")]);return S}
+var grid=parse("yamenAct2");
+var migrated=!!get("yamenAct2SaveMigratedV1")||!!get("yamenAct2UnifiedSaveV1");
+var msg=null;
+if(!grid&&!migrated){
+  /*新玩家:按第二幕si()同款初始存档种子入账,避免清零后只剩默认800*/
+  var xp=Math.max(0,+sv.buildXp||0);
+  var S=resign({coins:pending,wood:40,stone:20,food:100,pop:20,morale:50,day:1,grid:Array(36).fill(null),introDone:false,townDone:false,buildXp:xp,buildLv:Math.min(10,Math.max(1,+sv.buildLv||1+Math.floor(Math.sqrt(xp/50)))),yanranLine:!!sv.yanranUnlocked,gladePopSynced:0});
+  set("yamenAct2",JSON.stringify(S));pending=0;
+  msg="第一幕通关金币 "+S.coins+" 已带入县城金库";
+}else if(grid&&Array.isArray(grid.grid)&&grid.grid.length===36&&!migrated){
+  /*老存档未迁移到统一存档:真入账网格存档并重算签名*/
+  grid.coins=Math.max(0,+grid.coins||0)+pending;resign(grid);
+  set("yamenAct2",JSON.stringify(grid));
+  msg="第一幕通关金币 "+pending+" 已入账县城金库";pending=0;
+}else{
+  /*已迁移统一存档(IndexedDB):桥接改localStorage会被覆盖,只保留待领取标记*/
+  msg="第一幕通关金币 "+pending+" 待领取（已记账，不会重复发放）";
+}
+set("yamenAct2PendingCoinsV1",String(pending));
+if(msg){var show=function(){try{
+  var d=document.createElement("div");
+  d.textContent="🪙 "+msg+"（点击关闭）";
+  d.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#fff8ec;color:#5c2810;border:2px solid #b98a3c;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;max-width:92vw;text-align:center";
+  d.onclick=function(){d.remove()};
+  document.body.appendChild(d);
+  setTimeout(function(){if(d.parentNode)d.remove()},7000);
+}catch(e){}};
+if(document.body)show();else document.addEventListener("DOMContentLoaded",show);}
+})();
+</script>
     <script type="module" crossorigin src="./assets/index-DWB2RhSb.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BYpIpbFt.css">
   </head>
