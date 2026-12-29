@@ -7553,7 +7553,7 @@ export default function App() {
                         [
                           { id: 'path_flagstone', label: '石板路', cost: '3🪙/m', icon: Route },
                           { id: 'path_dirt', label: '土路', cost: '1🪙/m', icon: Waypoints },
-                          { id: 'prop_fence', label: '木栅', cost: '8������', icon: Fence },
+                          { id: 'prop_fence', label: '木栅', cost: '8🪙', icon: Fence },
                           { id: 'prop_arch', label: '牌坊', cost: '42🪙', icon: Landmark },
                           { id: 'prop_bridge', label: '石桥', cost: '48🪙', icon: Waves },
                           { id: 'prop_lantern', label: '宫灯', cost: '12🪙', icon: Lamp },
